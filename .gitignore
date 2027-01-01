@@ -1,0 +1,6 @@
+.godot/
+*.uid
+ext/target/
+addons/watchtower/bin/
+addons/watchtower/dsym/
+addons/watchtower/watchtower.gdextension

@@ -1,0 +1,47 @@
+name: Native libraries
+# Reusable: builds ext/ for Windows, macOS (universal), Linux and Android arm64 and uploads one artifact per target.
+on:
+  workflow_call:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: linux, os: ubuntu-latest, target: x86_64-unknown-linux-gnu}
+          - {name: windows, os: windows-latest, target: x86_64-pc-windows-msvc}
+          - {name: macos, os: macos-latest, target: macos}
+          - {name: android, os: ubuntu-latest, target: aarch64-linux-android}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust targets
+        run: |
+          case "${{ matrix.target }}" in
+            macos) rustup target add aarch64-apple-darwin x86_64-apple-darwin ;;
+            *) rustup target add "${{ matrix.target }}" ;;
+          esac
+      - name: cargo-ndk
+        if: matrix.name == 'android'
+        run: cargo install cargo-ndk --locked
+      - name: clippy and tests (host)
+        if: matrix.name != 'android'
+        working-directory: ext
+        run: |
+          cargo clippy --all-targets -- -D warnings
+          cargo test
+      - name: Build
+        run: |
+          export ANDROID_NDK_HOME="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}"
+          bash ext/build.sh ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-${{ matrix.name }}
+          path: |
+            addons/watchtower/watchtower.gdextension
+            addons/watchtower/bin
+            addons/watchtower/dsym

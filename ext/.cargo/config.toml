@@ -1,0 +1,5 @@
+# GNU build-id lets the server match a minidump module to the uploaded debug file.
+[target.'cfg(target_os = "linux")']
+rustflags = ["-C", "link-arg=-Wl,--build-id=sha1"]
+[target.aarch64-linux-android]
+rustflags = ["-C", "link-arg=-Wl,--build-id=sha1"]

@@ -1,0 +1,28 @@
+[package]
+name = "watchtower-godot-crash"
+version = "0.2.0"
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/watchtowerobservability/watchtower-godot"
+description = "Native crash capture (minidumps) for Godot 4.5+ as a GDExtension"
+
+# Own workspace: shipped with the Godot addon, must not add deps to the platform build.
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+godot = { version = "0.4", default-features = false }
+crash-handler = "0.7"
+crash-context = "0.6"
+minidump-writer = "0.10"
+
+[profile.release]
+# Symbols stay in the library: wtctl debug-files upload needs them (strip a copy for shipping).
+strip = "none"
+debug = 1
+panic = "abort"
+opt-level = "s"
+lto = true
+codegen-units = 1

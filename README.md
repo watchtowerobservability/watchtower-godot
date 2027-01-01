@@ -1,6 +1,6 @@
 # Watchtower for Godot
 
-Errors and logs from your Godot 4 game, sent to Watchtower over OTLP/HTTP, with an offline buffer. Pure GDScript, no native build, works on every export target.
+Errors, native crash minidumps and per-session performance summaries from your Godot 4.5+ game (Quest, Windows, macOS, Linux), sent to Watchtower. The GDScript addon works on every export target; the optional `WatchtowerCrash` GDExtension adds native crash capture. Full guide: `docs/product/instrumentation/godot.md`.
 
 Status: 0.x, early. APIs may change between minor versions.
 
@@ -27,7 +27,12 @@ Use a publishable key in the game, never a secret ingest key (init refuses `wti_
 | `push_error`, `push_warning`, engine errors | automatic on Godot 4.5+ (`Logger`) |
 | Trace link | `set_trace_context(traceparent)` |
 | Offline buffer | bounded in memory, written to `user://` on exit, sent next launch |
-| Native crashes | not captured (GDScript addon); use the platform crash reporter |
+| Native crashes | `ext/` GDExtension (Rust) writes a minidump in the crash handler; sent at the next launch, never from the handler |
+| Breadcrumbs | scene changes, `add_breadcrumb`, `add_http_breadcrumb` (path patterns only) |
+| Performance | `watchtower/perf`: one aggregate per session, never per frame |
+| Consent | `consent` option, `set_consent()` wipes local data; `anonymous` drops user and session ids |
+| Quest sleep | no work and no network between `APPLICATION_PAUSED` and `APPLICATION_RESUMED` |
+| Tests | `WatchtowerMemoryTransport` keeps requests in memory |
 
 ## Configuration
 
@@ -38,7 +43,12 @@ Use a publishable key in the game, never a secret ingest key (init refuses `wti_
 | `service` | `WT_SERVICE` | `godot-game` |
 | `environment` | `WT_ENVIRONMENT` | `production` |
 | `release` | `WT_RELEASE` | `application/config/version` |
-| `before_send` | | Callable, return null to drop |
+| `before_send` | | Callable, return null to drop (logs and crashes) |
+| `consent` | | `true`; set false until your consent decision |
+| `anonymous` | | `false` |
+| `send_in_debug` | | `false`: debug builds and the editor send nothing |
+| `perf`, `spike_ms` | | `false`, `100` |
+| `max_events` | | `100` log records per session |
 
 The key is sent as `Authorization: Bearer <key>` and masked in `describe()`.
 

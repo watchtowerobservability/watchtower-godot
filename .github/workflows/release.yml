@@ -16,11 +16,21 @@ jobs:
       - uses: actions/checkout@v4
       - run: godot --headless --path . --import || true
       - run: godot --headless --path . -s test/run.gd
+  native:
+    uses: ./.github/workflows/native.yml
   release:
-    needs: test
+    needs: [test, native]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: native
+      - name: Assemble addon with the native libraries
+        run: |
+          cp ext/watchtower.gdextension addons/watchtower/
+          for d in native/native-*; do cp -R "$d"/bin addons/watchtower/ 2>/dev/null || true; cp -R "$d"/dsym addons/watchtower/ 2>/dev/null || true; done
+          for f in libwatchtower_godot_crash.so watchtower_godot_crash.dll libwatchtower_godot_crash.macos.dylib libwatchtower_godot_crash.android.so; do test -f "addons/watchtower/bin/$f" || { echo "missing $f" >&2; exit 1; }; done
       - run: zip -r "watchtower-godot-${GITHUB_REF_NAME}.zip" addons LICENSE README.md
       - uses: actions/attest-build-provenance@v2
         with:
