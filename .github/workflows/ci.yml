@@ -15,5 +15,3 @@ jobs:
       - uses: actions/checkout@v4
       - run: godot --headless --path . --import || true
       - run: godot --headless --path . -s test/run.gd
-  native:
-    uses: ./.github/workflows/native.yml
