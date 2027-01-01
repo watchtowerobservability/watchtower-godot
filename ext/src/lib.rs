@@ -18,9 +18,16 @@ unsafe impl ExtensionLibrary for Extension {}
 static ENABLED: AtomicBool = AtomicBool::new(true);
 
 #[derive(GodotClass)]
-#[class(base = RefCounted, init)]
+#[class(base = RefCounted)]
 struct WatchtowerCrash {
     base: Base<RefCounted>,
+}
+
+#[godot_api]
+impl IRefCounted for WatchtowerCrash {
+    fn init(base: Base<RefCounted>) -> Self {
+        Self { base }
+    }
 }
 
 #[godot_api]

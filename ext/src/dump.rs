@@ -34,10 +34,10 @@ pub fn uninstall() {
     if let Ok(mut h) = HANDLER.lock() {
         *h = None;
     }
-    if let Ok(mut f) = FILE.lock() {
-        if let Some((_, p)) = f.take() {
-            let _ = std::fs::remove_file(p);
-        }
+    if let Ok(mut f) = FILE.lock()
+        && let Some((_, p)) = f.take()
+    {
+        let _ = std::fs::remove_file(p);
     }
 }
 
